@@ -89,7 +89,7 @@ Prérequis : Node.js 20+, npm et Docker Desktop.
 
    ```bash
    npm run db:generate
-   npm run db:migrate -- --name init
+   npm --workspace @prestigeos/api run db:migrate -- --name init
    ```
 
 5. Lancer l'interface et l'API :
