@@ -1,43 +1,35 @@
 # PrestigeOS
 
-> **Le cockpit opérationnel des conciergeries et locations saisonnières.**
+> **The operating system for premium hospitality.**
 
-PrestigeOS est un SaaS de gestion conçu pour les conciergeries, gestionnaires locatifs et opérateurs de locations courte durée. Le produit vise à centraliser les logements, réservations, voyageurs, opérations terrain et indicateurs financiers dans un espace de travail unique.
+PrestigeOS est une plateforme SaaS de gestion conçue pour les conciergeries et les opérateurs de locations saisonnières. Elle centralise les logements, réservations et indicateurs d'activité dans une interface premium et responsive.
 
 ![Statut](https://img.shields.io/badge/statut-MVP%20en%20construction-c6a66f)
 ![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-61dafb)
 ![Backend](https://img.shields.io/badge/backend-Node.js-43853d)
 ![Database](https://img.shields.io/badge/database-PostgreSQL-336791)
 
-## Vision produit
+## Fonctionnalités du MVP
 
-Permettre à une équipe de conciergerie de piloter son portefeuille de logements et ses opérations quotidiennes avec une vision claire de l'activité.
-
-### Modules de la feuille de route
-
-- [x] Socle monorepo React / Node.js
-- [x] Modèle de données initial PostgreSQL / Prisma
-- [x] Inscription et connexion par JWT
-- [x] Contrôle de santé de l'API et de PostgreSQL
-- [ ] CRUD logements et gestion des disponibilités
-- [ ] Réservations et détection des conflits de dates
-- [ ] Fiches voyageurs et propriétaires
-- [ ] Planning ménage et interventions
-- [ ] Revenus, commissions et dépenses
-- [ ] Gestion des rôles et permissions
-- [ ] Tests automatisés et déploiement de démonstration
+- Authentification par e-mail et mot de passe (bcrypt + JWT).
+- Dashboard avec indicateurs calculés depuis les données du compte.
+- Gestion des logements : création, ville, adresse, capacité et tarif par nuit.
+- Gestion des réservations : création, voyageurs, dates, montant calculé et statuts.
+- Détection des chevauchements de réservations et contrôle de capacité.
+- Isolation des données par compte utilisateur sur les logements et réservations.
+- Vérification de l'état de l'API et de PostgreSQL.
 
 ## Stack technique
 
 | Couche | Technologies |
 |---|---|
-| Frontend | React, TypeScript, Vite, Lucide |
-| API | Node.js, Express, TypeScript |
+| Frontend | React 18, TypeScript, Vite, Lucide |
+| API | Node.js, Express 4, TypeScript |
 | Base de données | PostgreSQL 16 |
 | ORM | Prisma |
-| Authentification | JWT, bcrypt |
+| Authentification | JWT, bcryptjs |
 | Validation | Zod |
-| Qualité | TypeScript strict, à compléter par tests et CI |
+| CI | GitHub Actions |
 
 ## Architecture
 
@@ -47,13 +39,16 @@ PrestigeOS/
 │   ├── api/
 │   │   ├── prisma/schema.prisma
 │   │   └── src/
+│   │       ├── middleware/auth.ts
 │   │       ├── routes/auth.ts
+│   │       ├── routes/properties.ts
+│   │       ├── routes/reservations.ts
 │   │       └── server.ts
-│   └── web/
-│       └── src/
-│           ├── App.tsx
-│           ├── main.tsx
-│           └── styles.css
+│   └── web/src/
+│       ├── App.tsx
+│       ├── main.tsx
+│       └── styles.css
+├── .github/workflows/ci.yml
 ├── .env.example
 ├── docker-compose.yml
 └── package.json
@@ -85,7 +80,7 @@ Prérequis : Node.js 20+, npm et Docker Desktop.
    docker compose up -d db
    ```
 
-4. Générer le client Prisma et appliquer le schéma :
+4. Générer le client Prisma et créer la base :
 
    ```bash
    npm run db:generate
@@ -101,23 +96,43 @@ Prérequis : Node.js 20+, npm et Docker Desktop.
 - Interface : http://localhost:5173
 - API health check : http://localhost:4000/api/health
 
-## Endpoints disponibles
+## API
+
+Toutes les routes métier nécessitent un jeton Bearer obtenu via l'authentification.
 
 | Méthode | Route | Description |
 |---|---|---|
 | GET | `/api/health` | État API / PostgreSQL |
 | POST | `/api/auth/register` | Création de compte |
 | POST | `/api/auth/login` | Connexion |
+| GET | `/api/properties` | Lister ses logements |
+| POST | `/api/properties` | Ajouter un logement |
+| DELETE | `/api/properties/:id` | Supprimer un logement sans réservation |
+| GET | `/api/reservations` | Lister ses réservations |
+| POST | `/api/reservations` | Créer une réservation |
+| PATCH | `/api/reservations/:id/status` | Modifier le statut d'un séjour |
 
-Les mots de passe sont hachés avec bcrypt. Les endpoints d'authentification appliquent une validation des entrées et une limitation de débit. Le jeton JWT est actuellement conservé côté navigateur pour le MVP ; une stratégie de session renforcée (cookie HttpOnly, rotation et révocation) est à prévoir avant une mise en production.
+## Sécurité et limites connues
 
-## Configuration
+- Mots de passe hachés avec bcrypt et validation des entrées avec Zod.
+- Rate limiting sur les routes d'authentification.
+- Les accès métier sont protégés par JWT et filtrés par propriétaire du compte.
+- Le jeton est conservé côté navigateur pour ce MVP. Une stratégie de session renforcée (cookie HttpOnly, rotation et révocation) est à prévoir avant une mise en production.
+- Les tests automatisés, l'audit de sécurité, la gestion avancée des rôles et le déploiement public restent à réaliser.
+- Pour une base locale déjà migrée avec l'ancien schéma, créer une migration de mise à niveau dédiée avant de relancer Prisma. Sur une base neuve, la commande d'initialisation ci-dessus suffit.
 
-Voir [.env.example](.env.example). Ne jamais committer de secrets ou de fichiers `.env`.
+## Feuille de route
 
-## État du projet
-
-Le dépôt évolue par étapes. Les cases cochées correspondent au socle ajouté dans le code ; les autres fonctionnalités sont planifiées et ne doivent pas être considérées comme disponibles. Les tests, l'audit de sécurité et le déploiement public restent à réaliser.
+- [x] Socle React / Node.js / PostgreSQL
+- [x] Authentification et protection JWT
+- [x] Dashboard premium responsive
+- [x] Gestion des logements
+- [x] Gestion des réservations et prévention des conflits
+- [ ] Fiches voyageurs et propriétaires
+- [ ] Planning ménage et maintenance
+- [ ] Revenus, commissions et dépenses
+- [ ] Tests unitaires et d'intégration
+- [ ] Déploiement de démonstration
 
 ## Auteur
 
