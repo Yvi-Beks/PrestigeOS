@@ -3,11 +3,10 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "./lib/prisma.js";
 import { authRouter } from "./routes/auth.js";
 
 const app = express();
-export const prisma = new PrismaClient();
 const port = Number(process.env.API_PORT ?? 4000);
 
 app.use(helmet());
