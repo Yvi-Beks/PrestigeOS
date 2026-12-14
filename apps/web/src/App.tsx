@@ -6,7 +6,7 @@ type User = { id: string; name: string; email: string; role: string };
 type Health = { status: string; database: string };
 
 export default function App() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => { const saved = localStorage.getItem("prestigeos_user"); return saved ? JSON.parse(saved) as User : null; });
   const [token, setToken] = useState(localStorage.getItem("prestigeos_token") ?? "");
   const [health, setHealth] = useState<Health | null>(null);
   const [email, setEmail] = useState("");
@@ -27,11 +27,11 @@ export default function App() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Une erreur est survenue");
       localStorage.setItem("prestigeos_token", data.token);
-      setToken(data.token); setUser(data.user);
+      setToken(data.token); setUser(data.user); localStorage.setItem("prestigeos_user", JSON.stringify(data.user));
     } catch (err) { setError(err instanceof Error ? err.message : "Connexion impossible"); }
     finally { setLoading(false); }
   }
-  function logout() { localStorage.removeItem("prestigeos_token"); setToken(""); setUser(null); }
+  function logout() { localStorage.removeItem("prestigeos_token"); localStorage.removeItem("prestigeos_user"); setToken(""); setUser(null); }
 
   if (!token || !user) return <main className="auth-shell"><section className="auth-card">
     <div className="brand-mark">P</div><p className="eyebrow">HOSPITALITY MANAGEMENT</p><h1>PrestigeOS</h1>
