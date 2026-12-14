@@ -9,7 +9,12 @@
     "dev:web": "npm --workspace @prestigeos/web run dev",
     "build": "npm run build --workspace @prestigeos/api && npm run build --workspace @prestigeos/web",
     "db:generate": "npm --workspace @prestigeos/api run db:generate",
-    "db:migrate": "npm --workspace @prestigeos/api run db:migrate"
+    "db:migrate": "npm --workspace @prestigeos/api run db:migrate",
+    "db:migrate:deploy": "prisma migrate deploy --schema apps/api/prisma/schema.prisma",
+    "db:seed": "npm --workspace @prestigeos/api run db:seed",
+    "test:smoke": "node apps/api/scripts/smoke-test.mjs"
   },
-  "devDependencies": { "concurrently": "^9.1.2" }
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
 }
