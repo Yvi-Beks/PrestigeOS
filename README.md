@@ -2,24 +2,25 @@
 
 > **The operating system for premium hospitality.**
 
-PrestigeOS est une plateforme SaaS de gestion conçue pour les conciergeries et les opérateurs de locations saisonnières. Elle centralise les logements, réservations et indicateurs d'activité dans une interface premium et responsive.
+PrestigeOS est un SaaS de gestion conçu pour les conciergeries et opérateurs de locations saisonnières. Il centralise logements, réservations et indicateurs d'activité dans une interface premium responsive.
 
-![Statut](https://img.shields.io/badge/statut-MVP%20en%20construction-c6a66f)
+![Status](https://img.shields.io/badge/status-MVP%20demo%20ready-c6a66f)
 ![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-61dafb)
 ![Backend](https://img.shields.io/badge/backend-Node.js-43853d)
 ![Database](https://img.shields.io/badge/database-PostgreSQL-336791)
+![CI](https://github.com/Yvi-Beks/PrestigeOS/actions/workflows/ci.yml/badge.svg?branch=feat/prestigeos-mvp-foundation)
 
-## Fonctionnalités du MVP
+## Produit
 
-- Authentification par e-mail et mot de passe (bcrypt + JWT).
-- Dashboard avec indicateurs calculés depuis les données du compte.
-- Gestion des logements : création, ville, adresse, capacité et tarif par nuit.
-- Gestion des réservations : création, voyageurs, dates, montant calculé et statuts.
-- Détection des chevauchements de réservations et contrôle de capacité.
-- Isolation des données par compte utilisateur sur les logements et réservations.
-- Vérification de l'état de l'API et de PostgreSQL.
+Un espace de travail pour les équipes de conciergerie :
+- Dashboard avec indicateurs calculés à partir des réservations.
+- Gestion du portefeuille : adresses, capacités, tarifs et logements actifs.
+- Gestion des séjours : voyageurs, dates, prix calculé, statuts et prévention des doubles réservations.
+- Authentification par e-mail, mots de passe hachés et sessions JWT.
+- Données isolées par compte utilisateur.
+- Interface adaptative desktop et mobile, direction artistique bleu nuit et or.
 
-## Stack technique
+## Stack & architecture
 
 | Couche | Technologies |
 |---|---|
@@ -29,111 +30,100 @@ PrestigeOS est une plateforme SaaS de gestion conçue pour les conciergeries et 
 | ORM | Prisma |
 | Authentification | JWT, bcryptjs |
 | Validation | Zod |
-| CI | GitHub Actions |
-
-## Architecture
+| CI / déploiement | GitHub Actions, Render, Vercel |
 
 ```text
 PrestigeOS/
 ├── apps/
 │   ├── api/
-│   │   ├── prisma/schema.prisma
+│   │   ├── prisma/
+│   │   │   ├── migrations/
+│   │   │   ├── schema.prisma
+│   │   │   └── seed.ts
+│   │   ├── scripts/smoke-test.mjs
 │   │   └── src/
 │   │       ├── middleware/auth.ts
-│   │       ├── routes/auth.ts
-│   │       ├── routes/properties.ts
-│   │       ├── routes/reservations.ts
+│   │       ├── routes/
 │   │       └── server.ts
 │   └── web/src/
 │       ├── App.tsx
-│       ├── main.tsx
 │       └── styles.css
 ├── .github/workflows/ci.yml
-├── .env.example
-├── docker-compose.yml
+├── render.yaml
+├── vercel.json
 └── package.json
 ```
 
 ## Démarrage local
 
-Prérequis : Node.js 20+, npm et Docker Desktop.
+Prérequis : Node.js 20+, npm et Docker.
 
-1. Cloner le dépôt et installer les dépendances :
+```bash
+git clone https://github.com/Yvi-Beks/PrestigeOS.git
+cd PrestigeOS
+git checkout feat/prestigeos-mvp-foundation
+npm install
+cp .env.example .env
+docker compose up -d db
+npm run db:generate
+npm run db:migrate:deploy
+npm run dev
+```
 
-   ```bash
-   git clone https://github.com/Yvi-Beks/PrestigeOS.git
-   cd PrestigeOS
-   npm install
-   ```
+Interface : http://localhost:5173  
+API : http://localhost:4000/api/health
 
-2. Créer le fichier d'environnement :
+## Données de démonstration
 
-   ```bash
-   cp .env.example .env
-   ```
+Le jeu de données est entièrement fictif et peut être recréé sans doublons.
 
-   Remplacer impérativement `JWT_SECRET` par une valeur aléatoire d'au moins 32 caractères.
+```bash
+# Dans .env, définir DEMO_SEED=true et DEMO_PASSWORD
+# avec un mot de passe réservé à la démonstration (12 caractères minimum).
+npm run db:seed
+```
 
-3. Démarrer PostgreSQL :
+Le compte créé utilise `DEMO_EMAIL` (par défaut `demo@prestigeos.app`). Ne jamais réutiliser le mot de passe de démonstration sur un compte personnel ou en production. Le bouton d'accès rapide sur l'écran de connexion n'apparaît que si `VITE_DEMO_EMAIL` et `VITE_DEMO_PASSWORD` sont renseignés lors du build frontend ; ces identifiants sont alors publics par conception.
 
-   ```bash
-   docker compose up -d db
-   ```
+## Déploiement de démonstration
 
-4. Générer le client Prisma et créer la base :
+Le dépôt inclut les blueprints nécessaires :
+- **API + PostgreSQL** : connecter le dépôt à Render et appliquer `render.yaml`.
+- **Frontend** : importer le dépôt dans Vercel avec le fichier `vercel.json`.
 
-   ```bash
-   npm run db:generate
-   npm --workspace @prestigeos/api run db:migrate -- --name init
-   ```
+Configuration à appliquer :
+1. Dans Render, renseigner `DEMO_EMAIL` et `DEMO_PASSWORD` avec un compte dédié à la démo, puis exécuter `npm run db:seed` une seule fois depuis le shell du service après le premier déploiement.
+2. Dans Vercel, configurer `VITE_API_URL=https://<URL-API-RENDER>/api`, `VITE_DEMO_EMAIL` et `VITE_DEMO_PASSWORD` avec les identifiants publics du compte démo, puis redéployer.
+3. Pour un environnement autre que la démo, remplacer `WEB_ORIGIN=*` dans Render par le domaine exact du frontend et désactiver les identifiants de démo.
 
-5. Lancer l'interface et l'API :
-
-   ```bash
-   npm run dev
-   ```
-
-- Interface : http://localhost:5173
-- API health check : http://localhost:4000/api/health
+Les domaines d'hébergement sont attribués par les plateformes lors de la création des services ; aucune URL de production n'est présupposée dans ce dépôt.
 
 ## API
 
-Toutes les routes métier nécessitent un jeton Bearer obtenu via l'authentification.
-
 | Méthode | Route | Description |
 |---|---|---|
-| GET | `/api/health` | État API / PostgreSQL |
-| POST | `/api/auth/register` | Création de compte |
+| GET | `/api/health` | Santé de l'API et de PostgreSQL |
+| POST | `/api/auth/register` | Créer un compte |
 | POST | `/api/auth/login` | Connexion |
-| GET | `/api/properties` | Lister ses logements |
-| POST | `/api/properties` | Ajouter un logement |
-| DELETE | `/api/properties/:id` | Supprimer un logement sans réservation |
-| GET | `/api/reservations` | Lister ses réservations |
-| POST | `/api/reservations` | Créer une réservation |
-| PATCH | `/api/reservations/:id/status` | Modifier le statut d'un séjour |
+| GET / POST | `/api/properties` | Lister / ajouter ses logements |
+| DELETE | `/api/properties/:id` | Supprimer un logement sans séjour |
+| GET / POST | `/api/reservations` | Lister / créer les réservations |
+| PATCH | `/api/reservations/:id/status` | Modifier un statut |
 
-## Sécurité et limites connues
+Les routes métier exigent un jeton Bearer. La création d'un séjour vérifie les dates, la capacité et les chevauchements ; le prix est calculé à partir du tarif à la nuit.
 
-- Mots de passe hachés avec bcrypt et validation des entrées avec Zod.
-- Rate limiting sur les routes d'authentification.
-- Les accès métier sont protégés par JWT et filtrés par propriétaire du compte.
-- Le jeton est conservé côté navigateur pour ce MVP. Une stratégie de session renforcée (cookie HttpOnly, rotation et révocation) est à prévoir avant une mise en production.
-- Les tests automatisés, l'audit de sécurité, la gestion avancée des rôles et le déploiement public restent à réaliser.
-- Pour une base locale déjà migrée avec l'ancien schéma, créer une migration de mise à niveau dédiée avant de relancer Prisma. Sur une base neuve, la commande d'initialisation ci-dessus suffit.
+## Qualité
 
-## Feuille de route
+La CI GitHub Actions démarre PostgreSQL, applique les migrations, valide le schéma Prisma, compile les deux applications, injecte des données de démonstration puis exécute un smoke test HTTP sur l'authentification, les logements, les réservations, le calcul du prix, les conflits et les changements de statut.
 
-- [x] Socle React / Node.js / PostgreSQL
-- [x] Authentification et protection JWT
-- [x] Dashboard premium responsive
-- [x] Gestion des logements
-- [x] Gestion des réservations et prévention des conflits
-- [ ] Fiches voyageurs et propriétaires
-- [ ] Planning ménage et maintenance
-- [ ] Revenus, commissions et dépenses
-- [ ] Tests unitaires et d'intégration
-- [ ] Déploiement de démonstration
+## Limites connues & prochaines étapes
+
+Ce dépôt présente un MVP démontrable, pas encore une solution prête pour un déploiement commercial :
+- Les modules voyageurs, propriétaires, ménage, maintenance et finances restent à développer.
+- La session navigateur utilise actuellement un jeton localStorage ; passer à des cookies HttpOnly avec rotation/révocation avant une production réelle.
+- Ajouter des tests unitaires approfondis, audit sécurité, monitoring et sauvegardes.
+- Restreindre CORS au domaine final et désactiver le compte public de démonstration hors environnement portfolio.
 
 ## Auteur
 
-Projet personnel développé par [Yvi-Beks](https://github.com/Yvi-Beks).
+Projet conçu et développé par [Yvi-Beks](https://github.com/Yvi-Beks).
