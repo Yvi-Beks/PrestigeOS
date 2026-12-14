@@ -92,7 +92,7 @@ Le dépôt inclut les blueprints nécessaires :
 - **Frontend** : importer le dépôt dans Vercel avec le fichier `vercel.json`.
 
 Configuration à appliquer :
-1. Dans Render, renseigner `DEMO_EMAIL` et `DEMO_PASSWORD` avec un compte dédié à la démo, puis exécuter `npm run db:seed` une seule fois depuis le shell du service après le premier déploiement.
+1. Dans Render, activer temporairement `DEMO_SEED=true`, renseigner `DEMO_EMAIL` et `DEMO_PASSWORD` (12 caractères minimum) avec un compte dédié à la démo, puis exécuter `npm run db:seed` une seule fois depuis le shell du service après le premier déploiement. Repasser ensuite `DEMO_SEED=false`.
 2. Dans Vercel, configurer `VITE_API_URL=https://<URL-API-RENDER>/api`, `VITE_DEMO_EMAIL` et `VITE_DEMO_PASSWORD` avec les identifiants publics du compte démo, puis redéployer.
 3. Pour un environnement autre que la démo, remplacer `WEB_ORIGIN=*` dans Render par le domaine exact du frontend et désactiver les identifiants de démo.
 
