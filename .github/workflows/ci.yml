@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: prestigeos
+          POSTGRES_PASSWORD: prestigeos_dev
+          POSTGRES_DB: prestigeos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U prestigeos -d prestigeos"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://prestigeos:prestigeos_dev@localhost:5432/prestigeos?schema=public
+      JWT_SECRET: ci-only-secret-that-is-long-enough-to-pass-validation
+      API_PORT: 4000
+      DEMO_SEED: "true"
+      DEMO_EMAIL: demo@prestigeos.app
+      DEMO_PASSWORD: ci-demo-password-123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run db:generate
+      - run: npx prisma validate --schema apps/api/prisma/schema.prisma
+      - run: npm run db:migrate:deploy
+      - run: npm run build
+      - run: npm run db:seed
+      - name: Start API
+        run: npm run start --workspace @prestigeos/api > /tmp/prestigeos-api.log 2>&1 & echo $! > /tmp/prestigeos-api.pid
+      - name: API integration smoke tests
+        run: npm run test:smoke
