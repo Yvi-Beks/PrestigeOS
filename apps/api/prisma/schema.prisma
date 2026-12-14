@@ -7,8 +7,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserRole { OWNER MANAGER STAFF }
-enum ReservationStatus { PENDING CONFIRMED CHECKED_IN CHECKED_OUT CANCELLED }
+enum UserRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
 
 model User {
   id           String     @id @default(cuid())
@@ -36,6 +47,7 @@ model Property {
   reservations Reservation[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+
   @@index([ownerId])
 }
 
@@ -52,6 +64,7 @@ model Reservation {
   property    Property           @relation(fields: [propertyId], references: [id], onDelete: Restrict)
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
+
   @@index([propertyId, checkIn, checkOut])
   @@index([status])
 }
