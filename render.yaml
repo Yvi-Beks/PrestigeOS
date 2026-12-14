@@ -1,0 +1,29 @@
+databases:
+  - name: prestigeos-db
+    plan: basic-256mb
+    databaseName: prestigeos
+    user: prestigeos
+
+services:
+  - type: web
+    name: prestigeos-api
+    runtime: node
+    plan: starter
+    buildCommand: npm install && npm run db:generate && npm run build
+    startCommand: npx prisma migrate deploy --schema apps/api/prisma/schema.prisma && npm --workspace @prestigeos/api run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: prestigeos-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: API_PORT
+        value: 10000
+      - key: WEB_ORIGIN
+        value: "*"
+      - key: DEMO_SEED
+        value: "false"
