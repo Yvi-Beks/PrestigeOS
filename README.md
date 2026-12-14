@@ -29,7 +29,7 @@ PrestigeOS est une application web de gestion de propriétés et de réservation
 
 ## Origine et attribution
 
-PrestigeOS est un projet personnel conçu pour servir de terrain d'apprentissage et de démonstration de compétences en développement Full-Stack, IA et cybersécurité. Le concept et cette feuille de route ont été élaborés pour ce dépôt ; ce dépôt n'est pas présenté comme un produit officiel d'une entreprise tierce.
+PrestigeOS est un projet personnel conçu pour servir de terrain d'apprentissage et de démonstration de compétences en développement Full-Stack, IA et cybersécurité. Le concept et cette feuille de route ont été élaborés pour ce dépôt.
 
 Les bibliothèques, dépendances, exemples ou ressources externes éventuellement utilisés dans le code seront crédités dans les fichiers concernés et soumis à leurs licences respectives.
 
